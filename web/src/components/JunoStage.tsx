@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 interface JunoStageProps {
   modelUrl: string;
@@ -30,20 +32,28 @@ export function JunoStage({ modelUrl, onReady, onError }: JunoStageProps) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.3;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
 
-    const hemi = new THREE.HemisphereLight(0xdfe8ff, 0x1a1408, 1.6);
+    // Even studio environment so the black-on-black sculpt reads.
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.85;
+
+    const hemi = new THREE.HemisphereLight(0xdfe8ff, 0x1a1408, 2.1);
     scene.add(hemi);
-    const key = new THREE.DirectionalLight(0xffffff, 2.2);
+    const key = new THREE.DirectionalLight(0xffffff, 3.1);
     key.position.set(2.5, 4, 3);
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xfff2df, 0.85);
+    const fill = new THREE.DirectionalLight(0xfff2df, 1.5);
+    const uplight = new THREE.DirectionalLight(0xffe9c9, 0.9);
+    uplight.position.set(0, 0.2, 4);
+    scene.add(uplight);
     fill.position.set(0, 1.5, 5);
     scene.add(fill);
-    const rim = new THREE.DirectionalLight(0x7cf7d4, 0.9);
+    const rim = new THREE.DirectionalLight(0x7cf7d4, 1.2);
     rim.position.set(-3, 2, -2.5);
     scene.add(rim);
 
@@ -73,6 +83,17 @@ export function JunoStage({ modelUrl, onReady, onError }: JunoStageProps) {
     loader.loadAsync(modelUrl).then((gltf) => {
       if (disposed) return;
       model = gltf.scene;
+      // The export ships without normals, which leaves the shading faceted.
+      // Merge split vertices and compute smooth normals so edges read soft.
+      model.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (mesh.isMesh && mesh.geometry) {
+          const merged = mergeVertices(mesh.geometry, 1e-4);
+          merged.computeVertexNormals();
+          mesh.geometry.dispose();
+          mesh.geometry = merged;
+        }
+      });
       // The Hunyuan3D export comes in upside down and facing -Z; a PI
       // rotation around X rights it and turns it toward the camera.
       model.rotation.x = Math.PI;
