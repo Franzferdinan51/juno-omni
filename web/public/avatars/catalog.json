@@ -1,5 +1,15 @@
 [
   {
+    "id": "juno",
+    "name": "Juno",
+    "description": "Juno herself \u2014 black duck in a suit and sunglasses (Hunyuan3D mesh, static for now)",
+    "file": "juno.glb",
+    "thumb": "thumb.png",
+    "format": "glb",
+    "author": "Duckets \u2014 Hunyuan3D 2.1",
+    "license": "Own work"
+  },
+  {
     "id": "vivi",
     "name": "Vivi",
     "description": "Warm, classic VRoid companion",

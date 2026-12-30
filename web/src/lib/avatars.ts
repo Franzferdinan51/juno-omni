@@ -8,6 +8,7 @@ export interface AvatarOption {
   license?: string;
   license_url?: string;
   source_url?: string;
+  format?: string;
 }
 
 export const DEFAULT_AVATAR_ID = 'vivi';

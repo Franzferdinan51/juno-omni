@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AvatarStage, type AvatarStageHandle } from './components/AvatarStage';
+import { JunoStage } from './components/JunoStage';
 import type { AvatarState } from './avatar/VrmAvatarEngine';
 import { fetchAvatars, DEFAULT_AVATAR_ID, type AvatarOption } from './lib/avatars';
 
@@ -50,6 +51,7 @@ export default function App() {
   }, [state]);
 
   const selected = avatars.find((a) => a.id === selectedId) ?? avatars[0];
+  const isGlb = selected?.format === 'glb';
   const avatarUrl = selected ? `/avatars/${selected.id}/${selected.file}` : undefined;
 
   return (
@@ -57,12 +59,27 @@ export default function App() {
       <header>
         <h1>Juno Omni — avatar test stage</h1>
         <div className="sub">
-          VRM models + duckbot-cc0 motion clips, copied from DuckBot-Omni-Test. Voice/omni wiring comes later.
+          VRM models + duckbot-cc0 motion clips, copied from DuckBot-Omni-Test, plus Juno's own
+          character model. Voice/omni wiring comes later.
         </div>
       </header>
 
       <div className="stage">
-        {avatarUrl && (
+        {avatarUrl && isGlb && (
+          <JunoStage
+            key={avatarUrl}
+            modelUrl={avatarUrl}
+            onReady={() => {
+              setStatus(`ready — ${selected?.name ?? selectedId} on stage`);
+              setError(null);
+            }}
+            onError={(message) => {
+              setError(message);
+              setStatus('avatar failed to load');
+            }}
+          />
+        )}
+        {avatarUrl && !isGlb && (
           <AvatarStage
             key={avatarUrl}
             ref={stageRef}
@@ -103,26 +120,38 @@ export default function App() {
             </button>
           ))}
         </div>
-        <div className="row">
-          <span className="label">State</span>
-          {STATES.map((s) => (
-            <button
-              key={s.id}
-              className={state === s.id ? 'active' : ''}
-              onClick={() => setState(s.id)}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-        <div className="row">
-          <span className="label">Gestures</span>
-          {GESTURES.map((g) => (
-            <button key={g.id} onClick={() => stageRef.current?.gesture(g.id)}>
-              {g.label}
-            </button>
-          ))}
-        </div>
+        {isGlb ? (
+          <div className="row">
+            <span className="label">Motion</span>
+            <span className="status">
+              Juno's own mesh is a static sculpt for now — procedural idle only. The bone clips
+              need the rigged VRM Juno from the art track.
+            </span>
+          </div>
+        ) : (
+          <>
+            <div className="row">
+              <span className="label">State</span>
+              {STATES.map((s) => (
+                <button
+                  key={s.id}
+                  className={state === s.id ? 'active' : ''}
+                  onClick={() => setState(s.id)}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+            <div className="row">
+              <span className="label">Gestures</span>
+              {GESTURES.map((g) => (
+                <button key={g.id} onClick={() => stageRef.current?.gesture(g.id)}>
+                  {g.label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         <div className={error ? 'status error' : 'status'}>{error ?? status}</div>
       </div>
     </div>

@@ -1,0 +1,11 @@
+{
+  "id": "juno",
+  "name": "Juno",
+  "file": "juno.glb",
+  "format": "glb",
+  "sha256": "b827ffff245f5201b17d8e95e86f498d30a940b6e6065bb6eb759426cad009f3",
+  "bytes": 1210776,
+  "author": "Duckets \u2014 Hunyuan3D 2.1 generation, Dec 2026",
+  "license": "Own work",
+  "notes": "Juno herself: black duck in a suit and sunglasses. Static unrigged mesh (1 mesh, 1 material, no skeleton/blendshapes) \u2014 procedural idle in the app; the rigged VRM version is the Blender art track. Source: ~/hunyuan-test/juno_final.glb on the Mac."
+}
