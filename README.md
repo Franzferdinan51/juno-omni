@@ -20,7 +20,8 @@ the motion clips are CC0-1.0.
 
 | id | name | note |
 |---|---|---|
-| `vivi` | Vivi | **default — the Juno character model** (the source app's default avatar) |
+| `vivi` | Vivi | **default** (the source app's default avatar) |
+| `juno` | Juno | **Juno herself** — GLB sculpt (Hunyuan3D, Dec 2026), added Dec 30 at Duckets' order; static mesh, procedural idle, own stage component (JunoStage) |
 | `dark-shibu` | Dark Shibu | switchable |
 | `shibu` | Shibu | switchable |
 | `shino` | Shino | switchable |
