@@ -1,51 +1,43 @@
-# juno-omni
+# Juno Omni
 
-A real-time 3D avatar companion that runs from Duckets' phone, powered by an
-omni model with true realtime duplex — **MiniCPM-o 5.5 first** (OpenBMB,
-Apache-2.0). The avatar is **Juno**. Architecture and stack decisions live in
-the project plan (`ARCHITECTURE.md`, kept with the project notes).
+Juno's own real-time 3D avatar app: a phone-first PWA where **Juno herself** —
+the black duck in a suit and sunglasses — lives on stage, driven by a local
+MiniCPM-o 5.5 full-duplex omni session (llama.cpp-omni) over a WebSocket
+gateway on the Mac, reached over Tailscale.
 
-Status: avatar stage landed (models + motion clips + player). Voice/omni
-transport is not wired yet — the speaking state currently runs on simulated
-voice energy so the lip-sync layer can be exercised.
+This is Juno's app, distinct from DuckBot-Omni-Test (Duckets + Hermes'
+separate build). Juno is the only character here.
 
-## Avatar assets
+Full design: `ARCHITECTURE.md` in the project notes (stack, transport,
+lip-sync and idle-animation approach, build order).
 
-Copied 2026-12-30 from **DuckBot-Omni-Test** (Duckets + Hermes' companion
-project) at Duckets' direction, and verified against the source SHA256SUMS
-after copying. All models are VRoid Project (pixiv) sample avatars, CC0-1.0;
-the motion clips are CC0-1.0.
+## The character
 
-**Models** (`web/public/avatars/<id>/model.vrm`, VRM 0.x):
-
-| id | name | note |
+| id | name | notes |
 |---|---|---|
-| `vivi` | Vivi | **default** (the source app's default avatar) |
-| `juno` | Juno | **Juno herself** — GLB sculpt (Hunyuan3D, Dec 2026), added Dec 30 at Duckets' order; static mesh, procedural idle, own stage component (JunoStage) |
-| `dark-shibu` | Dark Shibu | switchable |
-| `shibu` | Shibu | switchable |
-| `shino` | Shino | switchable |
-| `hair-male` | Hair Male | switchable |
-| `victoria` | Victoria | switchable |
+| `juno` | Juno | GLB sculpt generated with Hunyuan3D 2.1 (Dec 2026), from `~/hunyuan-test/juno_final.glb` on the Mac. Static unrigged mesh (no skeleton, no blendshapes): rendered by `web/src/components/JunoStage.tsx` with a procedural idle (sway, bob, pointer parallax) and a studio lighting rig. The rigged VRM Juno (Blender art track) replaces this mesh when it lands; the duckbot-cc0 bone clips in DuckBot-Omni-Test are the motion reference for that pass. |
 
-**Motion clips** (`web/public/clips/duckbot-cc0/*.json`, 30 fps JSON bone
-clips in VRM 1.0 normalized space, played by `web/src/avatar/clipPlayer.ts`):
+Provenance: `web/public/avatars/juno/avatar.json` (sha256 + bytes recorded).
+The mesh's texture has some dark mottling baked in around the feet — a
+texture paint pass is part of the art track.
 
-- State loops: `idle_a`, `idle_b`, `listen_a`, `listen_b`, `talk_calm_1`, `talk_animated_1`
-- One-shots: `wave`, `bow`, `think`, `excited_bounce`, `dance`
+History: the first test stage (Dec 30, 2026) briefly carried the six CC0
+VRoid sample models + clip player copied from DuckBot-Omni-Test. Duckets
+ordered them stripped the same day — Juno Omni is Juno only. That set still
+lives in DuckBot-Omni-Test, and in this repo's git history.
 
-`dance` shipped in the source clip folder but was never wired into the source
-player; it is wired here as a one-shot gesture.
-
-## Web stage
+## Run the stage
 
 ```sh
 cd web
 npm install
-npm run dev      # http://127.0.0.1:5174
-npm run build    # typecheck + production build
+npm run dev     # http://127.0.0.1:5174
 ```
 
-The test stage loads the default model, waves on ready, and offers model
-switching, conversation-state loops (idle / listening / thinking / speaking),
-and the gesture set.
+## Status
+
+- [x] Juno character on stage (GLB, procedural idle, lit + smoothed)
+- [ ] MiniCPM-o 5.5 duplex serving spike (llama.cpp-omni, RAM-gated)
+- [ ] Voice transport: phone mic/speaker ⇄ Mac gateway ⇄ omni session
+- [ ] Lip-sync (wlipsync) on Juno's outgoing audio
+- [ ] Rigged VRM Juno (Blender/Hunyuan3D art track)
